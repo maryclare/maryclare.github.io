@@ -161,7 +161,7 @@ The ```optim``` function minimizes by default and requires:
 ## Creating a Log-Likelihood Function
 
 ```{r, eval = TRUE, echo = TRUE}
-ll <- function(theta, y, t) {
+nll <- function(theta, y, t) {
   -sum(dpois(y, 50*exp(-theta*t), log = TRUE))
 }
 ```
@@ -171,7 +171,7 @@ Note: ```optim``` likes to have the parameter that will be minimized over specif
 ## Applying ```optim``` and Interpreting Output
 
 ```{r, eval = TRUE, echo = TRUE, warning=TRUE}
-opt <- optim(0.2, ll, y = y, t = t)
+opt <- optim(0.2, nll, y = y, t = t)
 ```
 
 We do get a warning - but this is one that it can be ok to ignore and we will talk about why it's happening and ways around it.
@@ -197,15 +197,15 @@ The ```optim``` error arises when your unknown parameter is a **scalar**.
 There are multiple ways to get rid of it but none use ```method="Nelder-Mead"```, with or without providing an interval to maximize over.
 
 ```{r, eval = TRUE, echo = TRUE, warning=TRUE}
-opt <- optim(0.2, ll, y = y, t = t, method = "BFGS")
-opt <- optim(0.2, ll, y = y, t = t, method = "L-BFGS-B")
-opt <- optim(0.2, ll, y = y, t = t, method = "CG")
+opt <- optim(0.2, nll, y = y, t = t, method = "BFGS")
+opt <- optim(0.2, nll, y = y, t = t, method = "L-BFGS-B")
+opt <- optim(0.2, nll, y = y, t = t, method = "CG")
 ```
 
 ```{r, eval = TRUE, echo = TRUE, warning=TRUE}
-opt <- optim(0.2, ll, y = y, t = t, method = "Brent", 
+opt <- optim(0.2, nll, y = y, t = t, method = "Brent", 
              lower = 0, upper = 1)
-opt <- optimize(ll, y = y, t = t, lower = 0, upper = 1)
+opt <- optimize(nll, y = y, t = t, lower = 0, upper = 1)
 ```
 
 Check how they compare!
@@ -226,29 +226,205 @@ What is the gradient? We need to write out the log likelihood and take a derivat
 
 First, let's write out the log likelihood but in ```R``` so we can check our work.
 ```{r, eval = TRUE, echo = TRUE}
-llnew <- function(theta, y, t) {
+nllnew <- function(theta, y, t) {
   -sum(y*log(50) -y*theta*t +
          - 50*exp(-theta*t) - log(factorial(y)))
 }
 ```
 
 ```{r, eval = TRUE, echo = TRUE}
-ll(theta0, y, t)
-llnew(theta0, y, t)
+nll(theta0, y, t)
+nllnew(theta0, y, t)
 ```
 
 ## Defining a Gradient Function
 
 ```{r, eval = TRUE, echo = TRUE}
-llgrad <- function(theta, y, t) {
+nllgrad <- function(theta, y, t) {
   -sum(-y*t + t*50*exp(-theta*t))
 }
 ```
 
 Examining the gradient function at candidate solutions
 ```{r, eval = TRUE, echo = TRUE}
-llgrad(0.09377259, y = y, t = t)
-llgrad(thetas[which.max(lls)], y = y, t = t)
+nllgrad(0.09377259, y = y, t = t)
+nllgrad(thetas[which.max(lls)], y = y, t = t)
+```
+
+## Know Your Log Likelihood
+
+We saw that we can replace the log likelihood obtained by using base ```R``` functions, specifically `dpois`, with simple functions of the data.
+
+```{r, eval = FALSE, echo = TRUE}
+sum(y*log(50) + y*theta*t +
+      - 50*exp(-theta*t) - log(factorial(y)))
+```
+
+Doing this can help us recognize key simplifications that are important for **efficiency**.
+
+## Rewriting the Log Likelihood
+
+```{r, eval = FALSE, echo = TRUE}
+sum(y*log(50) - y*theta*t +
+     - 50*exp(-theta*t) - log(factorial(y)))
+```
+
+```{r, eval = FALSE, echo = TRUE}
+sum(y)*log(50) - theta*sum(y*t) +
+  - 50*sum(exp(-theta*t)) - sum(log(factorial(y)))
+```
+
+## Efficiency Gains
+
+The data `y` only enter the log likelihood through three scalar quantities that don't depend on the unknown parameter $\theta$
+
+- `sum(y)`
+- `sum(y*t)`
+- `sum(log(factorial(y)))`
+
+We can rewrite the log-likelihood as a function of these aggregate quantities
+```{r, eval = TRUE, echo = TRUE}
+sy <- sum(y)
+syt <- sum(y*t)
+sfty <- sum(log(factorial(y)))
+llre <- function(theta, sy, syt, t, sfty) {
+  log(50)*sy - theta*syt +
+    - 50*sum(exp(-theta*t)) - sfty
+}
+```
+
+## Doing It Ourselves with Newton's Method
+
+It can be helpful to work through an optimization algorithm ourselves.
+
+Newton's method uses repeated quadratic approximations of the log-likelihood to find the maximum likelihood estimator based on Taylor's theorem.
+
+
+## What is a quadratic approximation?
+
+Consider the log-likelihood at $\theta = 0$
+
+Taylor's theorem tells us that - under certain conditions on the log-likelihood - the log-likelihood is locally quadratic in $\theta$, i.e.
+
+The log likelihood for $\theta + \delta$ close to $\theta$ can be written as a quadratic function of $\delta$
+
+\begin{align*}
+f(\theta + \delta) \approx f(\theta) + f'(\theta)\delta + \frac{1}{2}\delta^2f''(\theta)
+\end{align*}
+
+## What do we need for a quadratic approximation?
+
+\begin{align*}
+f(\theta + \delta) \approx f(\theta) + f'(\theta)\delta + \frac{1}{2}\delta^2f''(\theta)
+\end{align*}
+
+A first derivative (gradient) $f'(\theta)$
+```{r, eval = TRUE, echo = TRUE}
+fllre <- function(theta, sy, syt, t, sfty) {
+  - syt + 50*sum(t*exp(-theta*t)) 
+}
+```
+
+A second derivative $f''(\theta)$
+```{r, eval = TRUE, echo = TRUE}
+sllre <- function(theta, sy, syt, t, sfty) {
+  - 50*sum(t^2*exp(-theta*t))
+}
+```
+
+## Visualizing the quadratic approximation
+
+
+```{r, eval = TRUE, echo = FALSE} 
+thetas <- seq(0, 0.25, length.out = 100)
+lls <- unlist(lapply(thetas, function(theta) {
+  llre(theta, sy = sy, syt = syt, t = t, sfty = sfty)
+}))
+plot(thetas, lls, type = "l")
+points(0, llre(0, sy = sy, syt = syt, t = t, sfty = sfty), pch = 16)
+lines(thetas, llre(0, sy = sy, syt = syt, t = t, sfty = sfty) + 
+        fllre(0, sy = sy, syt = syt, t = t, sfty = sfty)*thetas + 
+        sllre(0, sy = sy, syt = syt, t = t, sfty = sfty)*thetas^2/2, lty = 2)
+newguess <- -fllre(0, sy = sy, syt = syt, t = t, sfty = sfty)/
+         sllre(0, sy = sy, syt = syt, t = t, sfty = sfty)
+abline(v = newguess, lty = 3)
+```
+
+## Solving the Quadratic Approximation
+
+\begin{align*}
+f(\theta + \delta) \approx f(\theta) + f'(\theta)\delta + \frac{1}{2}\delta^2f''(\theta)
+\end{align*}
+
+
+## Visualizing the Quadratic Approximation
+
+\footnotesize
+```{r, eval = FALSE, echo = TRUE} 
+thetas <- seq(0, 0.25, length.out = 100)
+lls <- unlist(lapply(thetas, function(theta) {
+  llre(theta, sy = sy, syt = syt, t = t, sfty = sfty)
+}))
+plot(thetas, lls, type = "l")
+points(0, llre(0, sy = sy, syt = syt, t = t, sfty = sfty), pch = 16)
+lines(thetas, llre(0, sy = sy, syt = syt, t = t, sfty = sfty) + 
+        fllre(0, sy = sy, syt = syt, t = t, sfty = sfty)*thetas + 
+        sllre(0, sy = sy, syt = syt, t = t, sfty = sfty)*thetas^2/2, 
+      lty = 2)
+newguess <- -fllre(0, sy = sy, syt = syt, t = t, sfty = sfty)/
+         sllre(0, sy = sy, syt = syt, t = t, sfty = sfty)
+abline(v = newguess, lty = 3)
+```
+
+## Taking Another Step
+
+```{r, eval = TRUE, echo = FALSE} 
+thetas <- seq(0, 0.25, length.out = 100)
+lls <- unlist(lapply(thetas, function(theta) {
+  llre(theta, sy = sy, syt = syt, t = t, sfty = sfty)
+}))
+plot(thetas, lls, type = "l")
+points(newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty), pch = 16)
+lines(thetas + newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty) + 
+        fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas + 
+        sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas^2/2, lty = 2)
+newguess <- newguess - fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)/
+  sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)
+abline(v = newguess, lty = 3)
+```
+
+## Taking Another Step
+
+```{r, eval = TRUE, echo = FALSE} 
+thetas <- seq(0, 0.25, length.out = 100)
+lls <- unlist(lapply(thetas, function(theta) {
+  llre(theta, sy = sy, syt = syt, t = t, sfty = sfty)
+}))
+plot(thetas, lls, type = "l")
+points(newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty), pch = 16)
+lines(thetas + newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty) + 
+        fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas + 
+        sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas^2/2, lty = 2)
+newguess <- newguess - fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)/
+  sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)
+abline(v = newguess, lty = 3)
+```
+
+## Taking Another Step
+
+```{r, eval = TRUE, echo = FALSE} 
+thetas <- seq(0, 0.25, length.out = 100)
+lls <- unlist(lapply(thetas, function(theta) {
+  llre(theta, sy = sy, syt = syt, t = t, sfty = sfty)
+}))
+plot(thetas, lls, type = "l")
+points(newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty), pch = 16)
+lines(thetas + newguess, llre(newguess, sy = sy, syt = syt, t = t, sfty = sfty) + 
+        fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas + 
+        sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)*thetas^2/2, lty = 2)
+newguess <- newguess - fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)/
+  sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)
+abline(v = newguess, lty = 3)
 ```
 
 ## Modifying the Example to Have a Vector Parameter
@@ -257,8 +433,3 @@ Suppose we did not know the cell count before antibiotics were administered.
 
 Then we would consider
 $$y_i\stackrel{indep}{\sim}\text{Poisson}(\theta_2\times \text{exp}\left\{-\theta_1 t_i\right\})$$
-
-
-## Doing It Ourselves with Newton's Method
-
-It can be helpful to work through an optimization algorithm ourselves.

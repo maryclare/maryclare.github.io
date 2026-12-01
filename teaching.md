@@ -12,8 +12,8 @@ Below are names of classes I am teaching/have taught, a recent syllabus, and not
 ### Statistical Computing
 
 - [Syllabus](https://maryclare.github.io/content/courses/statisticalcomputing/syllabus/syllabus_535_fall2026.pdf)
-<!--  * Project Presentation Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.qmd)) -->
-<!--  * Project Paper Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.qmd)) -->
+  * Project Presentation Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.qmd)) -->
+  * Project Writeup Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.qmd)) -->
 - Typed Notes:
   * Coding, IDE ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/codingide.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/codingide.qmd))
   * Modes, Structures ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/modesstructures.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/modesstructures.qmd))
@@ -25,6 +25,7 @@ Below are names of classes I am teaching/have taught, a recent syllabus, and not
   * Strings and Characters ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/stringscharacters.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/stringscharacters.qmd))
   * Manipulating, Visualizing Data ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/manipulatingvisualizingdata.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/manipulatingvisualizingdata.qmd))
   * Estimation via Maximization ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/estimation_via_maximization.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/estimation_via_maximization.qmd))
+  * Estimation via Simulation ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/estimation_via_simulation.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/estimation_via_simulation.qmd))
 
 Problem Sets: 
   * Due 9/17 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps1.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps1.qmd))

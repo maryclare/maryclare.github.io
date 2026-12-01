@@ -1,0 +1,202 @@
+---
+title: "Estimation via Simulation"
+format: beamer
+---
+
+## Estimation via Simulation
+
+Estimation via simulation is related to Bayesian statistics
+
+
+Again, this material is based on the free textbook: [Core Statistics](https://webhomes.maths.ed.ac.uk/~swood34/core-statistics.pdf)
+
+## Quick Bayesian Statistics
+
+Let $\boldsymbol y$ describe data
+
+Let $\boldsymbol \theta$ describe parameters of a model for $\boldsymbol y$
+
+* Gives us a density for $\boldsymbol y$ or likelihood, $f_{\boldsymbol y|\boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta)$
+
+Bayesian statistics treats $\boldsymbol \theta$ as a random variable with a prior
+
+* Prior describes beliefs about $\boldsymbol \theta$, gives us a prior density $f_{\boldsymbol \theta}(\boldsymbol \theta)$
+
+Estimation of $\boldsymbol \theta$ is based on the **posterior** distribution $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$
+
+\begin{align*}
+f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y) = \frac{f_{\boldsymbol y|\boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta) f_{\boldsymbol \theta}(\boldsymbol \theta)}{f_{\boldsymbol y}(\boldsymbol y )}
+\end{align*}
+
+Posterior is the distribution of $\boldsymbol \theta$ given the data $\boldsymbol y$
+
+## Why do we care about the posterior distribution?
+
+The posterior $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$ describes likely values of $\boldsymbol \theta$ given the observed data
+
+The mode tells us about the most likely value
+
+* This can be obtained without simulation by maximization (MAP estimation)
+
+For more information (e.g. uncertainty quantification), need the distribution itself or moments $\mathbb{E}[\theta^k | y] = \int \theta^k f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y) d\boldsymbol \theta$
+
+## What is hard?
+
+\begin{align*}
+f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y) = \frac{f_{\boldsymbol y|\boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta) f_{\boldsymbol \theta}(\boldsymbol \theta)}{f_{\boldsymbol y}(\boldsymbol y )}
+\end{align*}
+
+In general, we know and can evaluate:
+
+- The likelihood $f_{\boldsymbol y|\boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta)$
+- The prior $f_{\boldsymbol \theta}(\boldsymbol \theta)$
+
+We often cannot evaluate and do not know $f_{\boldsymbol y}(\boldsymbol y )$
+
+- Sometimes called the normalizing constant or marginal density
+
+Note: There are some niche problems where the likelihood can't actually be evaluated. That is an entire area of computational statistics that we won't discuss.
+
+## What can we do?
+
+In general, there are two types of approaches:
+
+- Approximation of $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$
+- Simulation from $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$
+
+Both can be done without knowledge of or evaluating $f_{\boldsymbol y}(\boldsymbol y )$!
+
+We will focus on simulation first -
+
+- Approximations are generally of unknown quality
+- Simulation is "exact" with "enough" simulated values 
+
+Note: "Enough" values aren't always feasible to obtain.
+
+## Simulation via Metropolis-Hastings
+
+Metropolis-Hastings is the most basic, reliable way to simulate from a distribution with an unknown normalizing constant.
+
+It produces a sequence (chain) of values $\boldsymbol \theta_0, \boldsymbol \theta_1, \dots, \boldsymbol \theta_J$ which, if $J$ is large enough, can be treated as $J+1$ correlated draws from $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$.
+
+It requires specification of a proposal distribution that allows us to obtain each value $\boldsymbol \theta_j$ from the previous value $\boldsymbol \theta_{j-1}$
+
+- The density of the proposal distribution is $q(\boldsymbol \theta_j | \boldsymbol \theta_{j-1})$
+
+Metropolis-Hastings iteratively:
+
+- Generates $\boldsymbol \theta'_j$ from $q(\boldsymbol \theta_j | \boldsymbol \theta_{j-1})$
+- Sets $\boldsymbol \theta_j = \boldsymbol \theta'_j$ with probability $\alpha$ and $\boldsymbol \theta_j = \boldsymbol \theta_{j-1}$ otherwise with probability 
+\begin{align*}
+\alpha = \text{min}\left\{1, \frac{f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta'_j | \boldsymbol y) q(\boldsymbol \theta_{j-1} | \theta'_j)}{f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta_{j-1} | \boldsymbol y)q(\boldsymbol \theta'_{j} | \theta_{j-1})}\right\}
+\end{align*}
+
+## Why does this help?
+
+We can see why this helps by examining the acceptance ratio
+
+\begin{align*}
+\alpha = \text{min}\left\{1, \frac{f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta'_j | \boldsymbol y) q(\boldsymbol \theta_{j-1} | \theta_j)}{f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta_{j-1} | \boldsymbol y)q(\boldsymbol \theta_{j} | \theta_{j-1})}\right\}
+\end{align*}
+
+What happens if we use the definition of the posterior to substitute out $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta'_j | \boldsymbol y)$ and $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta_{j-1} | \boldsymbol y)$?
+
+## Revised Simulation via Metropolis-Hastings
+
+Metropolis-Hastings iteratively:
+
+- Generates $\boldsymbol \theta'_j$ from $q(\boldsymbol \theta_j | \boldsymbol \theta_{j-1})$
+- Sets $\boldsymbol \theta_j = \boldsymbol \theta'_j$ with probability $\alpha$ and $\boldsymbol \theta_j = \boldsymbol \theta_{j-1}$ otherwise with probability 
+\begin{align*}
+\alpha = \text{min}\left\{1, \frac{f_{\boldsymbol y | \boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta'_j) f_{\boldsymbol \theta}(\boldsymbol \theta'_j) q(\boldsymbol \theta_{j-1} | \theta'_j)}{f_{\boldsymbol y | \boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta_{j-1}) f_{\boldsymbol \theta}(\boldsymbol \theta_{j-1})q(\boldsymbol \theta'_{j} | \theta_{j-1})}\right\}
+\end{align*}
+
+**We only need to know and evaluate the likelihood and prior!!**
+
+## How do we specify a proposal distribution?
+
+There are many ways to specify proposal distributions
+
+A very simple, common, and intuitive one is the normal random walk
+\begin{align*}
+\theta_j' | \theta_{j-1} \sim \text{normal}(\theta_{j-1}, \tau^2)
+\end{align*}
+
+This yields a **symmetric** proposal density
+\begin{align*}
+q(\boldsymbol \theta_{j-1} | \theta_j') = q(\boldsymbol \theta_j | \theta_{j-1}) = \frac{1}{\sqrt{2\pi\tau^2}}\text{exp}\left\{-\frac{1}{2\tau^2}\left(\theta_j - \theta_{j-1} \right)^2\right\}
+\end{align*}
+
+The random walk variance $\tau^2$ is a parameter that we will choose
+
+  - Sometimes called the step size
+  - Determines how fast the chain "mixes"
+
+## Simulation via Random Walk Metropolis-Hastings
+
+Random-Walk Metropolis-Hastings iteratively:
+
+- Generates $\boldsymbol \theta'_j$ from $q(\boldsymbol \theta_j | \boldsymbol \theta_{j-1})$
+- Sets $\boldsymbol \theta_j = \boldsymbol \theta'_j$ with probability $\alpha$ and $\boldsymbol \theta_j = \boldsymbol \theta_{j-1}$ otherwise with probability 
+\begin{align*}
+\alpha = \text{min}\left\{1, \frac{f_{\boldsymbol y | \boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta'_j) f_{\boldsymbol \theta}(\boldsymbol \theta'_j)}{f_{\boldsymbol y | \boldsymbol \theta}(\boldsymbol y | \boldsymbol \theta_{j-1}) f_{\boldsymbol \theta}(\boldsymbol \theta_{j-1})}\right\}
+\end{align*}
+
+## An Example
+
+First, consider $y_1, \dots, y_{20}$ observations. 
+
+Assume that they are drawn from a normal distribution with unknown mean $\theta$ and variance $4$.
+
+Assume an **improper** prior for $\theta$, $p(\theta) \propto 1$
+
+- An prior is **improper** when it doesn't integrate to a finite number
+- This particular impropoer prior is **uninformative** - all values of $\theta$ are equally likely
+
+Assume a normal random walk proposal with variance $0.1^2$.
+
+Note: Improper priors are dangerous, because they can lead to posterior distributions that don't integrate and cannot be simulated from using the methods we're talking about. But we'll use one here because it happens to be lead to a proper posterior for this special case and is intuitive.
+
+## An Example
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+set.seed(321)
+y <- c(-2.15,  1.93,  2.09,  0.23,  1.57,
+       1.55,  2.28, -0.97,  0.48,  0.87,  
+       0.82, 1.09,  2.24,  0.14,  3.86, 
+       -0.19,  1.09, -1.47, 0.82, -0.14)
+J <- 1000
+thetas <- rep(NA, J + 1)
+thetas[1] <- -1
+for (j in 2:(J + 1)) {
+  prop <- rnorm(1, thetas[j - 1], sd = 0.1)
+  alpha <- min(1, exp(sum(dnorm(y, mean = prop, sd = 2, log = TRUE)) - 
+    sum(dnorm(y, mean = thetas[j - 1], sd = 2, log = TRUE))))
+  if (alpha > runif(1)) {
+    thetas[j] <- prop 
+  } else {
+    thetas[j] <- thetas[j - 1]
+  }
+}
+```
+
+## Visualizing the Output
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+plot(thetas)
+```
+## Visualizing the Output
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+hist(thetas, freq = FALSE)
+```
+
+## Things to Try
+
+What happens if you modify:
+
+- The starting value?
+- The proposal variance $\tau^2$?
