@@ -12,8 +12,8 @@ Below are names of classes I am teaching/have taught, a recent syllabus, and not
 ### Statistical Computing
 
 - [Syllabus](https://maryclare.github.io/content/courses/statisticalcomputing/syllabus/syllabus_535_fall2026.pdf)
-  * Project Presentation Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.qmd)) -->
-  * Project Writeup Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.qmd)) -->
+  * Project Presentation Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/presentation.qmd)) 
+  * Project Writeup Expectations ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/project/paper.qmd)) 
 - Typed Notes:
   * Coding, IDE ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/codingide.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/codingide.qmd))
   * Modes, Structures ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/modesstructures.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/lectures/modesstructures.qmd))
