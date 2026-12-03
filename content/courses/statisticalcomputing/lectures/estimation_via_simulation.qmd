@@ -1,5 +1,5 @@
 ---
-title: "Estimation via Simulation Part 1"
+title: "Estimation via Simulation"
 format: beamer
 ---
 
@@ -283,6 +283,7 @@ Assume a normal random walk proposal with variance $0.1^2$
 
 \footnotesize
 ```{r, eval = TRUE, echo = TRUE}
+J <- 100000
 thetas <- matrix(NA, nrow = J + 1, ncol = 2)
 thetas[1, ] <- -1
 for (j in 2:(J + 1)) {
@@ -309,10 +310,22 @@ plot(thetas[, 2], ylab = expression(theta[2]))
 ```
 ## Visualizing the Output - Histogram
 
-\footnotesize
+\tiny
 ```{r, eval = TRUE, echo = TRUE}
 par(mfrow = c(2, 1))
 hist(thetas[201:J, 1], xlab = expression(theta[1]))
 hist(exp(thetas[201:J, 2]), xlab = expression(theta[2]))
 ```
+
+## Visualizing the Output - Bivariate Kernel Density
+
+\tiny
+```{r, eval = TRUE, echo = TRUE}
+library(MASS)
+image(kde2d(thetas[201:J, 1], exp(thetas[201:J, 2])),
+      xlab = expression(theta[1]), ylab = expression(exp(theta[2])))
+contour(kde2d(thetas[201:J, 1], exp(thetas[201:J, 2])), 
+      add = TRUE)
+```
+
 
