@@ -1,5 +1,5 @@
 ---
-title: "Estimation via Simulation"
+title: "Estimation via Simulation Part 1"
 format: beamer
 ---
 
@@ -77,11 +77,15 @@ Note: "Enough" values aren't always feasible to obtain.
 
 Metropolis-Hastings is the most basic, reliable way to simulate from a distribution with an unknown normalizing constant.
 
+It is a special case of more general **Markov Chain Monte Carlo** (MCMC) methods
+
 It produces a sequence (chain) of values $\boldsymbol \theta_0, \boldsymbol \theta_1, \dots, \boldsymbol \theta_J$ which, if $J$ is large enough, can be treated as $J+1$ correlated draws from $f_{\boldsymbol \theta | \boldsymbol y}(\boldsymbol \theta | \boldsymbol y)$.
 
 It requires specification of a proposal distribution that allows us to obtain each value $\boldsymbol \theta_j$ from the previous value $\boldsymbol \theta_{j-1}$
 
 - The density of the proposal distribution is $q(\boldsymbol \theta_j | \boldsymbol \theta_{j-1})$
+
+## Simulation via Metropolis-Hastings
 
 Metropolis-Hastings iteratively:
 
@@ -181,13 +185,13 @@ for (j in 2:(J + 1)) {
 }
 ```
 
-## Visualizing the Output
+## Visualizing the Output - Trace Plot
 
 \footnotesize
 ```{r, eval = TRUE, echo = TRUE}
 plot(thetas)
 ```
-## Visualizing the Output
+## Visualizing the Output - Histogram
 
 \footnotesize
 ```{r, eval = TRUE, echo = TRUE}
@@ -200,3 +204,115 @@ What happens if you modify:
 
 - The starting value?
 - The proposal variance $\tau^2$?
+
+## Practical Considerations - Burn In
+
+It is common to discard the first couple hundred or thousand elements of the sequence.
+
+These are called **burn in**.
+
+Principled, mathematically sound approaches to determining the length of burn in are lacking...standard approach is to discard inital values that show any deterministic trend to get a sequence that looks like a fuzzy caterpillar.
+
+## Burn In in Example
+
+```{r, eval = TRUE, echo = FALSE}
+plot(thetas)
+abline(v = 200, lty = 2)
+```
+
+## Practical Considerations - Choosing $\tau^2$
+
+Generally, we want to pick $\tau^2$ - the step size of our random walk proposal distribution - to give us acceptance rates that are not extreme.
+
+``Core Statistics'' suggests targeting an acceptance rate of 25% based on theory in Roberts et al. (1997). 
+
+Other references for **univariate** proposals suggest targeting an acceptance rate of 44%, e.g. Robert and Rosenthal (2001).
+
+In general, somewhere between 30% and 70% is usually considered "good enough".
+
+## Practical Considerations - Choosing $J$
+
+Markov Chain Monte Carlo generally (and Metropolis-Hastings specifically) produce a correlated sequence
+
+This means that our sequence of $J+1$ values gives us less information than a random sample of $J+1$ independent values (and higher variance)
+
+The **effective sample size** is something we can compute for our sequence that tells us how many independent values our sequence is equivalent to
+
+## An Alternative to Effective Sample Size
+
+Another common approach is to obtain multiple sequences from different starting values (multiple chains) and compute a quantity called **R-hat**
+
+Small values of **R-hat** indicate convergence. Choosing $J$ according to **R-hat** can be shown to be equivalent to choosing $J$ according to effective sample size (Vats and Knudson, 2021)
+
+That said, running multiple chains is still a good idea.
+
+## Computing Effective Sample Size
+
+We can use the ```effectiveSize``` function from the ```coda``` package after discarding **burn in**.
+
+```{r, eval = TRUE, echo = TRUE}
+library(coda)
+effectiveSize(thetas[201:J])
+```
+
+We only have an effective sample size of $10$! This suggests a need to increase $J$, the length of the sequence.
+
+## Estimating $\boldsymbol \theta$
+
+Given MCMC output, we can estimate $\boldsymbol \theta$ using the
+
+- Posterior mean (mean of sequence after burn in)
+- Posterior variance (variance of sequence after burn in)
+- Posterior quantiles (quantiles of sequence after burn in)
+- Posterior distribution (histogram of sequence after burn in)
+
+There's only one thing that's pretty hard to estimate precisely from MCMC output...the posterior mode.
+
+## A Higher Dimensional Example
+
+Again, consider $y_1, \dots, y_{20}$ observations. 
+
+Assume that they are drawn from a normal distribution with unknown mean $\theta_1$ and variance $\text{exp}\left\{\theta_2\right\}$
+
+Assume uniform improper priors for $\theta_1$ and $\theta_2$, $p(\theta_1) \propto 1$ and $p(\theta_2) \propto 1$
+
+Assume a normal random walk proposal with variance $0.1^2$
+
+
+## An Example
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+thetas <- matrix(NA, nrow = J + 1, ncol = 2)
+thetas[1, ] <- -1
+for (j in 2:(J + 1)) {
+  prop <- rnorm(2, thetas[j - 1, ], sd = 0.1)
+  alpha <- min(1, exp(sum(dnorm(y, mean = prop[1], 
+                                sd = sqrt(exp(prop[2])), log = TRUE)) - 
+    sum(dnorm(y, mean = thetas[j - 1, 1], 
+              sd = sqrt(exp(thetas[j - 1, 2])), log = TRUE))))
+  if (alpha > runif(1)) {
+    thetas[j, ] <- prop 
+  } else {
+    thetas[j, ] <- thetas[j - 1, ]
+  }
+}
+```
+
+## Visualizing the Output - Trace Plot
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+par(mfrow = c(2, 1))
+plot(thetas[, 1], ylab = expression(theta[1]))
+plot(thetas[, 2], ylab = expression(theta[2]))
+```
+## Visualizing the Output - Histogram
+
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+par(mfrow = c(2, 1))
+hist(thetas[201:J, 1], xlab = expression(theta[1]))
+hist(exp(thetas[201:J, 2]), xlab = expression(theta[2]))
+```
+
