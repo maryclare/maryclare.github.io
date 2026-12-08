@@ -356,6 +356,15 @@ abline(v = newguess, lty = 3)
 f(\theta + \delta) \approx f(\theta) + f'(\theta)\delta + \frac{1}{2}\delta^2f''(\theta)
 \end{align*}
 
+The right hand side of the approximation about $\theta$ is maximized at 
+\begin{align*}
+\delta =  -f'(\theta)/f''(\theta)
+\end{align*}
+
+We set our new guess for the maximizing value of $\theta$ to be 
+\begin{align*}
+\theta -f'(\theta)/f''(\theta)
+\end{align*}
 
 ## Visualizing the Quadratic Approximation
 
@@ -427,9 +436,141 @@ newguess <- newguess - fllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty)/
 abline(v = newguess, lty = 3)
 ```
 
+## Practical Details - Tolerance
+
+The **tolerance** describes the numerical criteria we use to determine convergence
+
+It is a small, user specified number that we compare to either:
+
+- The absolute difference of consecutive guesses of $\theta$ 
+- The absolute derivative $|f'(\boldsymbol \theta)|$ at the current guess
+
+We conclude that we have found the optimal value when the tolerance exceeds the absolute difference or first derivative
+
+## More Practical Details 
+
+Newton's method can run into problems if:
+
+- The function $f(\boldsymbol \theta)$ has an unusual shape  
+- Our initial guess for $\boldsymbol \theta$ is far from the optimum
+
+In practice, we need two potential modifications:
+
+- May need to substitute $h(\boldsymbol \theta)$ for $f''(\boldsymbol \theta)$ with user specified $\epsilon > 0$
+\begin{align*}
+h(\boldsymbol \theta) = \left\{\begin{array}{cc}  f''(\boldsymbol \theta) &\text{if } f''(\boldsymbol \theta) < 0 \\ 
+-\epsilon &\text{ otherwise}\end{array}\right.
+\end{align*}
+- May need to adjust each guess to ensure that the function is moving in the right direction, i.e. set new guess to
+\begin{align*}
+\theta -\left(f'(\theta)/h(\theta)\right)\left(2^{-K}\right),
+\end{align*}
+where $K$ is the smallest integer that ensures that 
+\begin{align*}
+f\left(\theta -\left(f'(\theta)/h(\theta)\right)\left(2^{-K}\right)\right) > f\left(\theta\right)
+\end{align*}
+
+## Relationship to Uncertainty Quantification
+
+Statistical theory tells us that for (well specified) models, the second derivative of the log likelihood at the maximizer is related to the asymptotic variance
+
+Core idea: A log likelihood that is approximately quadratic is normal 
+
+For the maximizer $\theta^*$, we have
+\begin{align*}
+f(\theta^* + \delta) &\approx f(\theta^*) + f'(\theta^*)\delta + \frac{1}{2}\delta^2f''(\theta^*) \\
+&\approx f(\theta^*) + \frac{1}{2(f''(\theta^*))^{-1}}\delta^2
+\end{align*}
+
+$\theta^*$ is approximately normal with variance $|f''(\theta^*)|^{-1}$
+
+(We are doing a lot of hand waving here...)
+
+## Verifying Uncertainty Quantification
+
+In this situation, we get an approximate variance of
+```{r, eval = TRUE, echo = FALSE}
+1/abs(sllre(newguess, sy = sy, syt = syt, t = t, sfty = sfty))
+```
+
+We can compare to the sampling variance via simulation
+
+```{r, eval = TRUE, echo = TRUE}
+thetastar <- newguess
+sims <- 1000
+mles <- rep(NA, sims)
+for (i in 1:sims) {
+  yrep <- rpois(length(y), 50*exp(-thetastar*t))
+  optrep <- optim(0.5, nll, y = yrep, t = t, 
+                  method = "BFGS")
+  mles[i] <- optrep$par
+}
+var(mles)
+```
+
+
 ## Modifying the Example to Have a Vector Parameter
 
 Suppose we did not know the cell count before antibiotics were administered. 
 
 Then we would consider
 $$y_i\stackrel{indep}{\sim}\text{Poisson}(\theta_2\times \text{exp}\left\{-\theta_1 t_i\right\})$$
+
+## Modifying the Example to Have a Vector Parameter
+
+We need to redefine the log likelihood function
+```{r, eval = TRUE, echo = TRUE}
+nll <- function(theta, y, t) {
+  -sum(y*log(theta[2]*exp(-theta[1]*t)) + 
+         - theta[2]*exp(-theta[1]*t) - log(factorial(y))) 
+}
+```
+
+Everything we've talked about carries over for vector parameters, but derivatives are now vectors and second derivatives are now matrices.
+
+## ```optim``` with Vector Parameters
+
+Then we can apply ```optim``` (use "BFGS" or "L-BFGS-B") but with vector starting values
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+optim(c(1, 1), nll, method = "L-BFGS-B", y = y, t = t)
+```
+
+## Visualization in Higher Dimensions
+
+It can still be important to visualize the log likelihood for vector parameters, but we need different plotting tools.
+
+First, we need to evaluate the log likelihood for a grid of $\theta_1$ and $\theta_2$ values
+\footnotesize
+```{r, eval = TRUE, echo = TRUE}
+theta1s <- seq(0, 1, length.out = 100)
+theta2s <- seq(1, 100, by = 1)
+nlls <- matrix(NA, nrow = length(theta1s), 
+               ncol = length(theta2s))
+for (theta1 in theta1s) {
+  for (theta2 in theta2s) {
+    nlls[which(theta1 == theta1s),
+         which(theta2 == theta2s)] <- 
+      nll(theta = c(theta1, theta2), y = y, t = t)
+  }
+}
+```
+
+## Image and Contour Plots
+\tiny
+```{r, eval = TRUE, echo = TRUE}
+image(theta1s, theta2s, nlls, xlab = expression(theta[1]), ylab = expression(theta[2]))
+contour(theta1s, theta2s, nlls, levels = c(500, 300, 200, 100, 50), 
+        add = TRUE)
+```
+
+## Constrained Parameters
+
+Something that can arise is constrained parameters - where an unknown parameter needs to satisfy certain conditions.
+
+The following model is only valid for $\theta_2 > 0$
+$$y_i\stackrel{indep}{\sim}\text{Poisson}(\theta_2\times \text{exp}\left\{-\theta_1 t_i\right\})$$
+We can enforce $\theta_2 > 0$ by:
+
+- Forcing $\theta_2> 0$ by providing bounds to ```optim```
+- (Preferred) Replacing $\theta_2$ with $\text{exp}\left\{\theta_2\right\}$
