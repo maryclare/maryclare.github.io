@@ -53,7 +53,7 @@ Problem Sets:
   * Manipulating Flight Data ([`flight_code_class.R`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/flight_code_class.R))
   * Starting Maximization ([`maximum_likelihood.R`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/maximum_likelihood.R))
   * Starting MCMC ([`mcmc.R`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/mcmc.R))
-  * Prism Data ([`mcmc.R`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/mcmc.R))
+  * Prism Data ([`prism.csv`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/prism.csv)) from [Oregon State](https://prism.oregonstate.edu/explorer/)
 
 ### Statistical Learning
 
