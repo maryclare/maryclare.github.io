@@ -3,32 +3,71 @@ title: "Problem Set 7"
 format: pdf
 ---
   
-  Keep your rendered `.pdf` to no more than 5 pages. Only provide code in the rendered `.pdf` when it is specifically requested.
+Keep your rendered `.pdf` to no more than 5 pages. Only provide code in the rendered `.pdf` when it is specifically requested. Throughout, revisit the `prism_analysis.R` file and corresponding code which uses the `prism.csv` data.
 
-1. Revisit the data on fruit prices from the USDA: [https://www.ers.usda.gov/data-products/fruit-and-vegetable-prices](https://www.ers.usda.gov/data-products/fruit-and-vegetable-prices). Again, download the file linked below "ALL FRUITS – Average prices (CSV format)."
+1. First, consider the same context of modeling the rainfall data we considered in class. 
 
-(a) Create a new variable called `FruitType` that just describes the specific type of fruit e.g. "Apples," not how it's prepared. Print the code you use to do this to the rendered `.pdf`.
+(a) Consider the maximum likelihood estimation of the shape and rate parameters of an unknown gamma distribution for the rainfall measurements that we considered in class. Provide code to obtain and use improved starting values using what you know about how the parameters of a gamma distribution relate to the mean and variance. 
 
-(b) Create a new variable called `Preparation` that describes how the corresponding fruit prepared. Note, there will be some fruits for which this variable is blank. Print the code you use to do this to the rendered `.pdf`.
+(b) Extract the number of times the function being maximized is evaluated when \texttt{optim} is used as described in (a).
 
-(c) Which fruit type is is prepared in the most different ways? Print the code you use to do this to the rendered `.pdf`.
+(c) Describe how your answer in (b) compares to the number of times the function being maximized is evaluated when \texttt{optim} is used as follows:
 
-(d) Create a table with 7 rows and 1 column, where each row corresponds to a different type of preparation (including no information on preparation) and each column corresponds to the number of fruits prepared in that way using `kable`. Make sure that the table is self contained and readable. Print the code you use to create this table to the rendered `.pdf`.
+\begin{verbatim}
+set.seed(38219)
+optg <- optim(rnorm(2), 
+              gammanll, y = rf,
+              method = "L-BFGS-B")
+\end{verbatim}
 
-2. Again, find the dataset summarizing some Massachusetts employment statistics called `CESReport.csv`. It was downloaded from here: [https://lmi.dua.eol.mass.gov/LMI/CurrentEmploymentStatistics](https://lmi.dua.eol.mass.gov/LMI/CurrentEmploymentStatistics)
+(d) Explain how (b) and (c) compare in at most one sentence.
 
-Start by reading this data into `R` using `read.csv`, skipping the first six lines. I want you to obtain a data frame with 172 observations and 15 variables (I know that that includes some stuff we might want to get rid of later, that will be part of this exercise).
+(e) Provide the modified code used to implement Metropolis-Hastings to simulate from a gamma model for the rainfall data assuming uniform priors on the log shape and log rate parameters for fixed starting values (you don't need to define them yet) and a fixed proposal variance (you don't need to define that yet either). You can modify the following:
 
-(a) Using functions we've learned about for manipulating strings, modify the `January` variable values to remove commas and asterisks. Print the code you use to do this to the rendered `.pdf`.
+\begin{verbatim}
+mcmcsim <- 100000
+mu0 <- muhat
+lsigsq0 <- log(sdhat^2)
+mumcmc <- rep(NA, mcmcsim)
+lsigsqmcmc <- rep(NA, mcmcsim)
+mumcmc[1]<- mu0 
+lsigsqmcmc[1] <- lsigsq0
+for (i in 2:mcmcsim) {
+  prop <- rnorm(2, c(mumcmc[i - 1], lsigsqmcmc[i - 1]), sd = 0.5)
+  alpha <- min(1, 
+               exp(sum(dnorm(rf, mean = prop[1], 
+                             sd = sqrt(exp(prop[2])),  log = TRUE)) - 
+                     sum(dnorm(rf, mean = mumcmc[i - 1],
+                               sd = sqrt(exp(lsigsqmcmc[i - 1])), log = TRUE))))
+  if (runif(1) < alpha)  {
+    mumcmc[i] <- prop[1]
+    lsigsqmcmc[i] <- prop[2]
+  } else {
+    mumcmc[i] <- mumcmc[i- 1]
+    lsigsqmcmc[i] <- lsigsqmcmc[i - 1]
+  }
+}
+\end{verbatim}
 
-(b) Expanding on your code in (a), write a for loop over the columns that correspond to names of months that removes all commas and asterisks and then converts the values to numeric.
+(f) Provide a choice of starting values and proposal variance that yields an acceptance rate of $0.3-0.4$ for the modified code in (e).
 
-(c) Summarize the month variable values in a table with 12 rows, one for each month, and 3 columns, one for the number of non-missing observations, one for the mean of the non-missing observations, and one for the standard deviation of the non-missing observations. Create this table using `kable`. Make sure that the table is self contained and readable. Print the code you use obtain the table to the rendered `.pdf`.
+(g) Based on visual examination of the sequence of gamma parameter samples, explain whether how many burn in observations should be discarded (if any).
 
-(d) Your table in (c) will show that different months are missing different amounts of data. In at most two sentences and based on examining which rows of the data are missing, explain the missing data.
+(h) Construct posterior samples of the gamma mean based on each simulated log shape and log rate parameter in (f). Provide your code for doing so.
 
-3. Once more, find the dataset summarizing some Massachusetts employment statistics called `CESReport.csv`. It was downloaded from here: [https://lmi.dua.eol.mass.gov/LMI/CurrentEmploymentStatistics](https://lmi.dua.eol.mass.gov/LMI/CurrentEmploymentStatistics)
+(i) Make a table with 4 columns and 2 rows that summarizes the estimated mean of the distribution of the rainfall data in the first row and the corresponding estimated sampling variance in the second row. Estimated means should be MLE's or averages of posterior draws. Estimated variances should be based on simulation from the model at the estimated MLE parameter values or sample variances of posterior draws. 
 
-This time, read in this data into `R` using `read.csv`, skipping the first six lines and setting `stringsAsFactors = TRUE`. Again, obtain a data frame with 172 observations and 15 variables.
+(j) Explain in at most one sentence what you observe in (i).
 
-In at most two sentences, explain what is returned if you convert the `Year` variable to numeric after reading the data in in this way. What types of values does it take on? Are they what you would expect? If they're not what you'd expect, explain the discrepancy.
+2. Repeat 1. (f)-(j) for a subset of the rainfall data from the past 10 years (2015-2025). Additionally, do the following:
+
+(a) Create a heat map/contour plot of the estimated bivariate distribution of the posterior draws of the normal mean and log variance parameters.
+
+(b) Create a heat map/contour plot of the estimated bivariate distribution of the posterior draws of the gamma log shape and rate parameters.
+
+(c) Create a heat map/contour plot of the values of the normal likelihood as a function of 100 values each of the mean and log variance for the same ranges that are used to create (a).
+
+(d) Create a heat map/contour plot of the values of the gamma likelihood
+ as a function of 100 values each of the log shape and log rate parameters for the same ranges that are used to create (b).
+ 
+(e) In at most two sentences, describe how (a) compares to (c) and (b) compares to (d).

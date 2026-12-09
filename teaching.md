@@ -34,10 +34,7 @@ Problem Sets:
   * Due 10/15 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps4.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps4.qmd)) 
   * Due 11/5 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps5.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps5.qmd))
   * Due 11/12 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps6.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps6.qmd))
-<!--   * Due 4/23 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps7.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps7.qmd)) -->
-<!--   * Due 4/30 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps8.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps8.qmd)) -->
-<!--   * Due 5/16 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps9.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps9.qmd)) -->
-
+  * Due 12/15 ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps7.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/problemsets/ps7.qmd)) 
 
 - Misc:
   * Demo ([`.pdf`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/demo.pdf), [`.qmd`](https://maryclare.github.io/content/courses/statisticalcomputing/misc/demo.qmd))
